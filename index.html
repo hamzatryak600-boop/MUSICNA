@@ -1,0 +1,172 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090b12">
+<title>MUSICNA</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090b12;color:#fff;font-family:Arial,sans-serif;padding-bottom:115px}
+header{padding:25px 20px 15px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:27px;font-weight:900;letter-spacing:1px;color:#a78bfa}
+.logo span{color:#fff}
+.avatar{background:#242039;border-radius:50%;padding:12px}
+main{padding:0 18px}
+h2{font-size:21px;margin:25px 0 14px}
+.sub{color:#9293a4;font-size:13px}
+.welcome{background:linear-gradient(130deg,#38246c,#17152e);padding:23px;border-radius:22px;margin:12px 0}
+.welcome h1{font-size:25px;margin:10px 0}
+.welcome p{color:#ddd4ff;font-size:14px}
+.search{width:100%;padding:16px;border:1px solid #292b3c;background:#171925;color:white;border-radius:14px;font-size:15px;outline:none;margin:10px 0}
+.chips{display:flex;gap:9px;overflow-x:auto;padding:5px 0}
+.chip{white-space:nowrap;border:1px solid #333448;border-radius:30px;padding:10px 17px;color:#bbb;background:#151724;font-size:13px}
+.chip.active{background:#8b5cf6;color:white;border-color:#8b5cf6}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.card{background:#151724;border:1px solid #242638;border-radius:17px;padding:10px;min-width:0}
+.cover{height:130px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:43px;background:linear-gradient(135deg,#5b328a,#202c55)}
+.cover.orange{background:linear-gradient(135deg,#a94f28,#42203f)}
+.cover.green{background:linear-gradient(135deg,#146b5b,#182c42)}
+.cover.blue{background:linear-gradient(135deg,#2359a1,#38245e)}
+.card h3{font-size:14px;margin:12px 0 5px}
+.card p{font-size:12px;color:#9697a8;margin:0 0 12px}
+.actions{display:flex;align-items:center;justify-content:space-between}
+.play,.heart{border:0;border-radius:50%;width:36px;height:36px;background:#8b5cf6;color:white;font-size:16px}
+.heart{background:#292a3c}
+.heart.on{color:#ff6b9a}
+.player{position:fixed;bottom:0;left:0;right:0;background:#191a28;border-top:1px solid #38394b;padding:13px 17px 22px;z-index:5}
+.playerrow{display:flex;align-items:center;gap:12px}
+.mini{width:45px;height:45px;border-radius:10px;background:#49316e;display:grid;place-items:center;font-size:22px}
+.track{flex:1;min-width:0}
+.track b{display:block;font-size:13px}
+.track small{color:#aaa;font-size:11px}
+.control{border:0;background:none;color:white;font-size:23px}
+.progress{height:3px;background:#444454;margin-top:12px;border-radius:5px}
+#bar{height:3px;width:0;background:#a78bfa;border-radius:5px}
+nav{position:fixed;bottom:85px;left:0;right:0;display:flex;justify-content:space-around;background:#10121d;padding:10px 5px;border-top:1px solid #242638}
+nav button{border:0;background:none;color:#999;font-size:12px}
+nav button.active{color:#b49aff}
+.empty{color:#aaa;text-align:center;padding:25px;grid-column:1/-1}
+footer{text-align:center;color:#676879;font-size:11px;margin:35px 0}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">MUSIC<span>NA</span> 🎵</div>
+ <div class="avatar">🎧</div>
+</header>
+<main>
+ <div class="welcome">
+  <div class="sub">مرحبا بك في عالم الموسيقى</div>
+  <h1>سمع اللي كيعجبك ❤️</h1>
+  <p>اكتشف الموسيقى المغربية والعالمية في مكان واحد.</p>
+ </div>
+
+ <input class="search" id="search" placeholder="🔍 قلب على أغنية أو نوع موسيقي...">
+
+ <h2>اكتشف الموسيقى</h2>
+ <div class="chips">
+  <button class="chip active" data-filter="all">الكل</button>
+  <button class="chip" data-filter="ma">مغربي 🇲🇦</button>
+  <button class="chip" data-filter="world">عالمي 🌍</button>
+  <button class="chip" data-filter="fav">المفضلة ❤️</button>
+ </div>
+
+ <h2 id="sectionTitle">اختيارات MUSICNA</h2>
+ <div class="grid" id="songs"></div>
+ <footer>MUSICNA © 2026 · اكتشف صوتك</footer>
+</main>
+
+<nav>
+ <button class="active" onclick="showFilter('all',this)">⌂<br>الرئيسية</button>
+ <button onclick="document.getElementById('search').focus()">⌕<br>بحث</button>
+ <button onclick="showFilter('fav',this)">♡<br>المفضلة</button>
+</nav>
+
+<div class="player">
+ <div class="playerrow">
+  <div class="mini">🎵</div>
+  <div class="track">
+   <b id="now">مرحبا بك في MUSICNA</b>
+   <small id="artist">اختار شي موسيقى</small>
+  </div>
+  <button class="control" id="playAll" onclick="togglePlay()">▶</button>
+ </div>
+ <div class="progress"><div id="bar"></div></div>
+</div>
+
+<script>
+const songs=[
+ {id:1,name:"أجواء كناوة",artist:"MUSICNA Selection",type:"ma",emoji:"🥁",cover:""},
+ {id:2,name:"ليالي الأطلس",artist:"Moroccan Vibes",type:"ma",emoji:"🏜️",cover:"orange"},
+ {id:3,name:"Afro Rhythm",artist:"Global Vibes",type:"world",emoji:"🌍",cover:"green"},
+ {id:4,name:"Night Drive",artist:"Electronic Mix",type:"world",emoji:"🌃",cover:"blue"},
+ {id:5,name:"إيقاعات مغربية",artist:"Morocco Mix",type:"ma",emoji:"🇲🇦",cover:"green"},
+ {id:6,name:"Chill Moments",artist:"World Selection",type:"world",emoji:"🎹",cover:"orange"}
+];
+let favorites=JSON.parse(localStorage.getItem("musicnaFav")||"[]");
+let filter="all",current=null,playing=false,ctx=null,timer=null;
+function render(){
+ const q=document.getElementById("search").value.toLowerCase();
+ let list=songs.filter(s=>{
+  let match=filter==="all"||(filter==="fav"?favorites.includes(s.id):s.type===filter);
+  return match&&(s.name.toLowerCase().includes(q)||s.artist.toLowerCase().includes(q));
+ });
+ document.getElementById("songs").innerHTML=list.length?list.map(s=>`
+ <div class="card">
+  <div class="cover ${s.cover}">${s.emoji}</div>
+  <h3>${s.name}</h3><p>${s.artist}</p>
+  <div class="actions">
+   <button class="play" onclick="selectSong(${s.id})">▶</button>
+   <button class="heart ${favorites.includes(s.id)?"on":""}" onclick="favorite(${s.id})">${favorites.includes(s.id)?"♥":"♡"}</button>
+  </div>
+ </div>`).join(""):'<div class="empty">ما لقينا حتى نتيجة 🎵</div>';
+}
+function showFilter(f,el){
+ filter=f;
+ document.querySelectorAll(".chip").forEach(b=>b.classList.toggle("active",b.dataset.filter===f));
+ document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+ if(el)el.classList.add("active");
+ document.getElementById("sectionTitle").textContent=f==="fav"?"المفضلة ديالك":f==="ma"?"الموسيقى المغربية":f==="world"?"الموسيقى العالمية":"اختيارات MUSICNA";
+ render();
+}
+document.querySelectorAll(".chip").forEach(b=>b.onclick=()=>showFilter(b.dataset.filter));
+document.getElementById("search").addEventListener("input",render);
+function favorite(id){
+ favorites=favorites.includes(id)?favorites.filter(x=>x!==id):[...favorites,id];
+ localStorage.setItem("musicnaFav",JSON.stringify(favorites));render();
+}
+function selectSong(id){
+ current=songs.find(s=>s.id===id);
+ document.getElementById("now").textContent=current.name;
+ document.getElementById("artist").textContent=current.artist+" · نغمة تجريبية";
+ stopSound();playing=true;document.getElementById("playAll").textContent="Ⅱ";
+ playTune();
+}
+function playTune(){
+ try{
+  ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();
+  ctx.resume();
+  const notes=[261.63,329.63,392,329.63,293.66,349.23,440,392];
+  notes.forEach((n,i)=>{
+   let o=ctx.createOscillator(),g=ctx.createGain();
+   o.type="sine";o.frequency.value=n;
+   g.gain.setValueAtTime(0,ctx.currentTime+i*.32);
+   g.gain.linearRampToValueAtTime(.10,ctx.currentTime+i*.32+.03);
+   g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+i*.32+.27);
+   o.connect(g);g.connect(ctx.destination);
+   o.start(ctx.currentTime+i*.32);o.stop(ctx.currentTime+i*.32+.29);
+  });
+ }catch(e){}
+}
+function stopSound(){if(ctx){ctx.close();ctx=null}}
+function togglePlay(){
+ if(!current){selectSong(1);return}
+ if(playing){playing=false;stopSound();document.getElementById("playAll").textContent="▶"}
+ else{playing=true;document.getElementById("playAll").textContent="Ⅱ";playTune()}
+}
+render();
+</script>
+</body>
+</html>
